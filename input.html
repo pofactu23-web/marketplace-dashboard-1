@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ввод данных - Маркетплейсы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        body {
+            background: #1a1a2e;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #00d4ff;
+            margin-bottom: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            background: #16213e;
+            border: 1px solid #0f3460;
+            color: #fff;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .tab.active {
+            background: #00d4ff;
+            color: #000;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+            background: #16213e;
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid #0f3460;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #888;
+            font-size: 14px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            background: #0f3460;
+            border: 1px solid #1a4a7a;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+        
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .btn {
+            background: #00d4ff;
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+        }
+        
+        .btn:hover {
+            background: #00b8e6;
+        }
+        
+        .btn-secondary {
+            background: #0f3460;
+            color: #fff;
+            margin-top: 10px;
+        }
+        
+        .btn-secondary:hover {
+            background: #1a4a7a;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #0f3460;
+        }
+        
+        th {
+            color: #888;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        
+        .delete-btn {
+            background: #f87171;
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .total-row {
+            font-weight: bold;
+            background: #1f2b47;
+        }
+        
+        .success-message {
+            background: #4ade80;
+            color: #000;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Ввод данных по маркетплейсам</h1>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('ozon')">ОЗОН</div>
+            <div class="tab" onclick="showTab('wb')">WB</div>
+            <div class="tab" onclick="showTab('yandex')">Яндекс Маркет</div>
+        </div>
+        
+        <!-- ОЗОН -->
+        <div id="ozon" class="tab-content active">
+            <div class="success-message" id="ozon-msg">Данные сохранены!</div>
+            <form id="ozon-form">
+                <div class="row">
+                    <div class="form-group">
+                        <label>Дата</label>
+                        <input type="date" id="ozon-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Артикул</label>
+                        <input type="text" id="ozon-articul" placeholder="Например: A12345" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Наименование товара</label>
+                    <input type="text" id="ozon-name" placeholder="Название товара" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Выручка (₽)</label>
+                        <input type="number" id="ozon-revenue" placeholder="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Комиссия маркетплейса (₽)</label>
+                        <input type="number" id="ozon-commission" placeholder="0" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Логистика (₽)</label>
+                        <input type="number" id="ozon-logistics" placeholder="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Возвраты (₽)</label>
+                        <input type="number" id="ozon-returns" placeholder="0" value="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Себестоимость товара (₽)</label>
+                    <input type="number" id="ozon-cost" placeholder="0" required>
+                </div>
+                <button type="submit" class="btn">Добавить запись</button>
+            </form>
+            
+            <h3 style="margin-top: 30px; color: #00d4ff;">Последние записи</h3>
+            <table id="ozon-table">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Товар</th>
+                        <th>Выручка</th>
+                        <th>Прибыль</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        
+        <!-- WB -->
+        <div id="wb" class="tab-content">
+            <div class="success-message" id="wb-msg">Данные сохранены!</div>
+            <form id="wb-form">
+                <div class="row">
+                    <div class="form-group">
+                        <label>Дата</label>
+                        <input type="date" id="wb-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Артикул</label>
+                        <input type="text" id="wb-articul" placeholder="Например: WB12345" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Наименование товара</label>
+                    <input type="text" id="wb-name" placeholder="Название товара" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Выручка (₽)</label>
+                        <input type="number" id="wb-revenue" placeholder="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Комиссия маркетплейса (₽)</label>
+                        <input type="number" id="wb-commission" placeholder="0" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Логистика (₽)</label>
+                        <input type="number" id="wb-logistics" placeholder="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Возвраты (₽)</label>
+                        <input type="number" id="wb-returns" placeholder="0" value="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Себестоимость товара (₽)</label>
+                    <input type="number" id="wb-cost" placeholder="0" required>
+                </div>
+                <button type="submit" class="btn">Добавить запись</button>
+            </form>
+            
+            <h3 style="margin-top: 30px; color: #00d4ff;">Последние записи</h3>
+            <table id="wb-table">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Товар</th>
+                        <th>Выручка</th>
+                        <th>Прибыль</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        
+        <!-- Яндекс -->
+        <div id="yandex" class="tab-content">
+            <div class="success-message" id="yandex-msg">Данные сохранены!</div>
+            <form id="yandex-form">
+                <div class="row">
+                    <div class="form-group">
+                        <label>Дата</label>
+                        <input type="date" id="yandex-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Артикул</label>
+                        <input type="text" id="yandex-articul" placeholder="Например: YM12345" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Наименование товара</label>
+                    <input type="text" id="yandex-name" placeholder="Название товара" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Выручка (₽)</label>
+                        <input type="number" id="yandex-revenue" placeholder="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Комиссия маркетплейса (₽)</label>
+                        <input type="number" id="yandex-commission" placeholder="0" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Логистика (₽)</label>
+                        <input type="number" id="yandex-logistics" placeholder="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Возвраты (₽)</label>
+                        <input type="number" id="yandex-returns" placeholder="0" value="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Себестоимость товара (₽)</label>
+                    <input type="number" id="yandex-cost" placeholder="0" required>
+                </div>
+                <button type="submit" class="btn">Добавить запись</button>
+            </form>
+            
+            <h3 style="margin-top: 30px; color: #00d4ff;">Последние записи</h3>
+            <table id="yandex-table">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Товар</th>
+                        <th>Выручка</th>
+                        <th>Прибыль</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        
+        <button class="btn btn-secondary" onclick="exportToCSV()" style="margin-top: 30px;">
+            📥 Экспорт в CSV для Google Таблицы
+        </button>
+    </div>
+    
+    <script>
+        // Хранилище данных в браузере
+        let data = {
+            ozon: JSON.parse(localStorage.getItem('ozonData') || '[]'),
+            wb: JSON.parse(localStorage.getItem('wbData') || '[]'),
+            yandex: JSON.parse(localStorage.getItem('yandexData') || '[]')
+        };
+        
+        function showTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelector(`[onclick="showTab('${tabId}')"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+        
+        function calculateProfit(revenue, commission, logistics, returns, cost) {
+            return revenue - commission - logistics - returns - cost;
+        }
+        
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('ru-RU').format(amount) + ' ₽';
+        }
+        
+        function saveData() {
+            localStorage.setItem('ozonData', JSON.stringify(data.ozon));
+            localStorage.setItem('wbData', JSON.stringify(data.wb));
+            localStorage.setItem('yandexData', JSON.stringify(data.yandex));
+        }
+        
+        function renderTable(marketplace) {
+            const tbody = document.querySelector(`#${marketplace}-table tbody`);
+            tbody.innerHTML = '';
+            
+            data[marketplace].forEach((item, index) => {
+                const profit = calculateProfit(
+                    item.revenue, item.commission, 
+                    item.logistics, item.returns, item.cost
+                );
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.date}</td>
+                    <td>${item.name}</td>
+                    <td>${formatMoney(item.revenue)}</td>
+                    <td style="color: ${profit >= 0 ? '#4ade80' : '#f87171'}">${formatMoney(profit)}</td>
+                    <td><button class="delete-btn" onclick="deleteItem('${marketplace}', ${index})">✕</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Итого
+            if (data[marketplace].length > 0) {
+                const totals = data[marketplace].reduce((acc, item) => ({
+                    revenue: acc.revenue + item.revenue,
+                    profit: acc.profit + calculateProfit(item.revenue, item.commission, item.logistics, item.returns, item.cost)
+                }), { revenue: 0, profit: 0 });
+                
+                const totalRow = document.createElement('tr');
+                totalRow.className = 'total-row';
+                totalRow.innerHTML = `
+                    <td colspan="2"><strong>ИТОГО</strong></td>
+                    <td><strong>${formatMoney(totals.revenue)}</strong></td>
+                    <td style="color: ${totals.profit >= 0 ? '#4ade80' : '#f87171'}"><strong>${formatMoney(totals.profit)}</strong></td>
+                    <td></td>
+                `;
+                tbody.appendChild(totalRow);
+            }
+        }
+        
+        function deleteItem(marketplace, index) {
+            data[marketplace].splice(index, 1);
+            saveData();
+            renderTable(marketplace);
+        }
+        
+        // Обработчики форм
+        ['ozon', 'wb', 'yandex'].forEach(mp => {
+            document.getElementById(`${mp}-form`).addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const item = {
+                    date: document.getElementById(`${mp}-date`).value,
+                    articul: document.getElementById(`${mp}-articul`).value,
+                    name: document.getElementById(`${mp}-name`).value,
+                    revenue: parseFloat(document.getElementById(`${mp}-revenue`).value) || 0,
+                    commission: parseFloat(document.getElementById(`${mp}-commission`).value) || 0,
+                    logistics: parseFloat(document.getElementById(`${mp}-logistics`).value) || 0,
+                    returns: parseFloat(document.getElementById(`${mp}-returns`).value) || 0,
+                    cost: parseFloat(document.getElementById(`${mp}-cost`).value) || 0
+                };
+                
+                data[mp].push(item);
+                saveData();
+                renderTable(mp);
+                
+                // Показать сообщение
+                const msg = document.getElementById(`${mp}-msg`);
+                msg.style.display = 'block';
+                setTimeout(() => msg.style.display = 'none', 2000);
+                
+                // Очистить форму
+                this.reset();
+            });
+        });
+        
+        function exportToCSV() {
+            let csv = 'Дата,Артикул,Наименование,Выручка,Комиссия,Логистика,Возвраты,Себестоимость\n';
+            
+            ['ozon', 'wb', 'yandex'].forEach(mp => {
+                data[mp].forEach(item => {
+                    csv += `${item.date},${item.articul},${item.name},${item.revenue},${item.commission},${item.logistics},${item.returns},${item.cost}\n`;
+                });
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'marketplace_data.csv';
+            link.click();
+        }
+        
+        // Инициализация
+        ['ozon', 'wb', 'yandex'].forEach(renderTable);
+    </script>
+</body>
+</html>

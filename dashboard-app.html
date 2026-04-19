@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дашборд Маркетплейсы</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        :root {
+            --bg-dark: #0d1117;
+            --bg-card: #161b22;
+            --border: #30363d;
+            --text: #c9d1d9;
+            --text-muted: #8b949e;
+            --accent: #58a6ff;
+            --green: #3fb950;
+            --red: #f85149;
+            --yellow: #d29922;
+            --ozon: #005bff;
+            --wb: #ff6b35;
+            --yandex: #ff0000;
+        }
+        
+        body {
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header h1 span {
+            color: var(--accent);
+        }
+        
+        .header .sync-status {
+            font-size: 14px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .sync-status .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+        }
+        
+        .sync-status .dot.error {
+            background: var(--red);
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .period-selector {
+            display: flex;
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 4px;
+            border: 1px solid var(--border);
+        }
+        
+        .period-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+        
+        .period-btn.active {
+            background: var(--accent);
+            color: var(--bg-dark);
+        }
+        
+        .date-inputs {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .date-inputs input {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .stat-card h3 {
+            color: var(--text-muted);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .stat-card .change {
+            font-size: 13px;
+            margin-top: 8px;
+        }
+        
+        .stat-card .change.positive { color: var(--green); }
+        .stat-card .change.negative { color: var(--red); }
+        
+        .revenue .value { color: var(--green); }
+        .expenses .value { color: var(--red); }
+        .profit .value { color: var(--accent); }
+        .tax .value { color: var(--yellow); }
+        
+        .charts-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        @media (max-width: 900px) {
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .chart-card h3 {
+            margin-bottom: 16px;
+            font-size: 16px;
+        }
+        
+        .marketplaces-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        @media (max-width: 768px) {
+            .marketplaces-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .marketplace-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .marketplace-card .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 0;
+            border: none;
+        }
+        
+        .marketplace-card .logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            color: #fff;
+        }
+        
+        .marketplace-card.ozon .logo { background: var(--ozon); }
+        .marketplace-card.wb .logo { background: var(--wb); }
+        .marketplace-card.yandex .logo { background: var(--yandex); }
+        
+        .marketplace-card .stats {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .marketplace-card .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+        
+        .marketplace-card .stat-row .label {
+            color: var(--text-muted);
+        }
+        
+        .marketplace-card .stat-row .val {
+            font-weight: 500;
+        }
+        
+        .marketplace-card .profit-row {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .marketplace-card .profit-row .val {
+            color: var(--green);
+        }
+        
+        .table-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .table-section h3 {
+            margin-bottom: 16px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+        
+        tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+        
+        .positive { color: var(--green); }
+        .negative { color: var(--red); }
+        
+        .total-row {
+            background: rgba(88, 166, 255, 0.1);
+            font-weight: 600;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+        
+        .error-message {
+            background: rgba(248, 81, 73, 0.1);
+            border: 1px solid var(--red);
+            color: var(--red);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .config-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .config-panel h3 {
+            margin-bottom: 16px;
+            color: var(--accent);
+        }
+        
+        .config-panel input {
+            width: 100%;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-family: monospace;
+        }
+        
+        .config-panel button {
+            background: var(--accent);
+            color: var(--bg-dark);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Панель настроек -->
+    <div class="config-panel" id="configPanel">
+        <h3>⚙️ Настройка подключения к Google Таблице</h3>
+        <input type="text" id="sheetUrl" placeholder="Вставьте URL Google Таблицы (опубликованной как CSV)...">
+        <button onclick="loadData()">Подключить и загрузить данные</button>
+        <p style="margin-top: 12px; color: var(--text-muted); font-size: 13px;">
+            Как получить URL: Файл → Опубликовать в интернете → Веб-страница → CSV
+        </p>
+    </div>
+    
+    <div id="dashboard" class="hidden">
+        <div class="header">
+            <h1>📊 <span>Дашборд</span> Маркетплейсы</h1>
+            <div class="sync-status">
+                <span class="dot" id="syncDot"></span>
+                <span id="syncTime">Обновлено: --</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="period-selector">
+                <button class="period-btn active" onclick="setPeriod('today')">Сегодня</button>
+                <button class="period-btn" onclick="setPeriod('week')">Неделя</button>
+                <button class="period-btn" onclick="setPeriod('month')">Месяц</button>
+                <button class="period-btn" onclick="setPeriod('year')">Год</button>
+                <button class="period-btn" onclick="setPeriod('all')">Всё</button>
+            </div>
+            <div class="date-inputs">
+                <input type="date" id="dateFrom" onchange="filterByDate()">
+                <span>—</span>
+                <input type="date" id="dateTo" onchange="filterByDate()">
+            </div>
+            <button class="period-btn" onclick="document.getElementById('configPanel').classList.toggle('hidden')">
+                ⚙️ Настройки
+            </button>
+        </div>
+        
+        <div class="error-message hidden" id="errorMsg"></div>
+        
+        <div class="stats-grid">
+            <div class="stat-card revenue">
+                <h3>📈 Выручка</h3>
+                <div class="value" id="totalRevenue">--</div>
+            </div>
+            <div class="stat-card expenses">
+                <h3>📉 Расходы</h3>
+                <div class="value" id="totalExpenses">--</div>
+            </div>
+            <div class="stat-card profit">
+                <h3>💰 Прибыль (до налога)</h3>
+                <div class="value" id="totalProfit">--</div>
+            </div>
+            <div class="stat-card tax">
+                <h3>🏛️ Налог (6% УСН)</h3>
+                <div class="value" id="totalTax">--</div>
+            </div>
+        </div>
+        
+        <div class="charts-row">
+            <div class="chart-card">
+                <h3>📈 Динамика выручки</h3>
+                <canvas id="revenueChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>🥧 Доля маркетплейсов</h3>
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="marketplaces-grid">
+            <div class="marketplace-card ozon">
+                <div class="header">
+                    <div class="logo">ОЗ</div>
+                    <h3>ОЗОН</h3>
+                </div>
+                <div class="stats">
+                    <div class="stat-row"><span class="label">Выручка</span><span class="val positive" id="ozonRevenue">--</span></div>
+                    <div class="stat-row"><span class="label">Комиссия</span><span class="val negative" id="ozonCommission">--</span></div>
+                    <div class="stat-row"><span class="label">Логистика</span><span class="val negative" id="ozonLogistics">--</span></div>
+                    <div class="stat-row"><span class="label">Возвраты</span><span class="val negative" id="ozonReturns">--</span></div>
+                    <div class="stat-row"><span class="label">Себестоимость</span><span class="val negative" id="ozonCost">--</span></div>
+                    <div class="stat-row profit-row"><span>Прибыль</span><span class="val" id="ozonProfit">--</span></div>
+                </div>
+            </div>
+            
+            <div class="marketplace-card wb">
+                <div class="header">
+                    <div class="logo">WB</div>
+                    <h3>Wildberries</h3>
+                </div>
+                <div class="stats">
+                    <div class="stat-row"><span class="label">Выручка</span><span class="val positive" id="wbRevenue">--</span></div>
+                    <div class="stat-row"><span class="label">Комиссия</span><span class="val negative" id="wbCommission">--</span></div>
+                    <div class="stat-row"><span class="label">Логистика</span><span class="val negative" id="wbLogistics">--</span></div>
+                    <div class="stat-row"><span class="label">Возвраты</span><span class="val negative" id="wbReturns">--</span></div>
+                    <div class="stat-row"><span class="label">Себестоимость</span><span class="val negative" id="wbCost">--</span></div>
+                    <div class="stat-row profit-row"><span>Прибыль</span><span class="val" id="wbProfit">--</span></div>
+                </div>
+            </div>
+            
+            <div class="marketplace-card yandex">
+                <div class="header">
+                    <div class="logo">ЯМ</div>
+                    <h3>Яндекс Маркет</h3>
+                </div>
+                <div class="stats">
+                    <div class="stat-row"><span class="label">Выручка</span><span class="val positive" id="yandexRevenue">--</span></div>
+                    <div class="stat-row"><span class="label">Комиссия</span><span class="val negative" id="yandexCommission">--</span></div>
+                    <div class="stat-row"><span class="label">Логистика</span><span class="val negative" id="yandexLogistics">--</span></div>
+                    <div class="stat-row"><span class="label">Возвраты</span><span class="val negative" id="yandexReturns">--</span></div>
+                    <div class="stat-row"><span class="label">Себестоимость</span><span class="val negative" id="yandexCost">--</span></div>
+                    <div class="stat-row profit-row"><span>Прибыль</span><span class="val" id="yandexProfit">--</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-section">
+            <h3>📋 Детальный отчет</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Маркетплейс</th>
+                        <th>Выручка</th>
+                        <th>Комиссия</th>
+                        <th>Логистика</th>
+                        <th>Возвраты</th>
+                        <th>Себестоимость</th>
+                        <th>Прибыль</th>
+                    </tr>
+                </thead>
+                <tbody id="detailTable">
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="loading" id="loading">
+        Загрузка данных...
+    </div>
+    
+    <script>
+        let rawData = [];
+        let currentPeriod = 'month';
+        let revenueChart, pieChart;
+        
+        const formatMoney = (num) => {
+            return new Intl.NumberFormat('ru-RU').format(Math.round(num)) + ' ₽';
+        };
+        
+        async function loadData() {
+            const url = document.getElementById('sheetUrl').value.trim();
+            if (!url) {
+                showError('Введите URL таблицы');
+                return;
+            }
+            
+            localStorage.setItem('sheetUrl', url);
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('errorMsg').classList.add('hidden');
+            
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Не удалось загрузить данные');
+                
+                const text = await response.text();
+                rawData = parseCSV(text);
+                
+                if (rawData.length === 0) {
+                    throw new Error('Таблица пуста или неверный формат');
+                }
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('dashboard').classList.remove('hidden');
+                document.getElementById('configPanel').classList.add('hidden');
+                
+                document.getElementById('syncTime').textContent = 'Обновлено: ' + new Date().toLocaleTimeString();
+                document.getElementById('syncDot').classList.remove('error');
+                
+                updateDashboard();
+                
+            } catch (err) {
+                document.getElementById('loading').style.display = 'none';
+                showError('Ошибка: ' + err.message + '. Проверьте, что таблица опубликована как CSV.');
+                document.getElementById('syncDot').classList.add('error');
+            }
+        }
+        
+        function parseCSV(text) {
+            const lines = text.trim().split('\n');
+            const result = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i].split(',');
+                if (cols.length >= 8) {
+                    result.push({
+                        date: cols[0].trim(),
+                        articul: cols[1].trim(),
+                        name: cols[2].trim(),
+                        revenue: parseFloat(cols[3]) || 0,
+                        commission: parseFloat(cols[4]) || 0,
+                        logistics: parseFloat(cols[5]) || 0,
+                        returns: parseFloat(cols[6]) || 0,
+                        cost: parseFloat(cols[7]) || 0,
+                        marketplace: detectMarketplace(cols[1].trim())
+                    });
+                }
+            }
+            return result;
+        }
+        
+        function detectMarketplace(articul) {
+            const lower = articul.toLowerCase();
+            if (lower.includes('ozon') || lower.includes('озон') || lower.startsWith('a')) return 'ozon';
+            if (lower.includes('wb') || lower.includes('wildberries')) return 'wb';
+            if (lower.includes('ym') || lower.includes('yandex') || lower.includes('яндекс')) return 'yandex';
+            return 'ozon';
+        }
+        
+        function getFilteredData() {
+            const now = new Date();
+            let fromDate = new Date(0);
+            
+            switch (currentPeriod) {
+                case 'today':
+                    fromDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    break;
+                case 'week':
+                    fromDate = new Date(now - 7 * 24 * 60 * 60 * 1000);
+                    break;
+                case 'month':
+                    fromDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                    break;
+                case 'year':
+                    fromDate = new Date(now.getFullYear(), 0, 1);
+                    break;
+                case 'all':
+                    fromDate = new Date(0);
+                    break;
+            }
+            
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+            
+            return rawData.filter(item => {
+                const itemDate = new Date(item.date);
+                if (dateFrom && itemDate < new Date(dateFrom)) return false;
+                if (dateTo && itemDate > new Date(dateTo)) return false;
+                return itemDate >= fromDate;
+            });
+        }
+        
+        function setPeriod(period) {
+            currentPeriod = period;
+            document.querySelectorAll('.period-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            updateDashboard();
+        }
+        
+        function filterByDate() {
+            updateDashboard();
+        }
+        
+        function updateDashboard() {
+            const data = getFilteredData();
+            
+            const mp = { ozon: {}, wb: {}, yandex: {} };
+            
+            data.forEach(item => {
+                if (!mp[item.marketplace]) return;
+                const m = mp[item.marketplace];
+                m.revenue = (m.revenue || 0) + item.revenue;
+                m.commission = (m.commission || 0) + item.commission;
+                m.logistics = (m.logistics || 0) + item.logistics;
+                m.returns = (m.returns || 0) + item.returns;
+                m.cost = (m.cost || 0) + item.cost;
+            });
+            
+            const total = Object.values(mp).reduce((acc, m) => ({
+                revenue: acc.revenue + (m.revenue || 0),
+                commission: acc.commission + (m.commission || 0),
+                logistics: acc.logistics + (m.logistics || 0),
+                returns: acc.returns + (m.returns || 0),
+                cost: acc.cost + (m.cost || 0)
+            }), { revenue: 0, commission: 0, logistics: 0, returns: 0, cost: 0 });
+            
+            total.profit = total.revenue - total.commission - total.logistics - total.returns - total.cost;
+            total.tax = total.profit * 0.06;
+            
+            document.getElementById('totalRevenue').textContent = formatMoney(total.revenue);
+            document.getElementById('totalExpenses').textContent = formatMoney(total.commission + total.logistics + total.returns + total.cost);
+            document.getElementById('totalProfit').textContent = formatMoney(total.profit);
+            document.getElementById('totalTax').textContent = formatMoney(total.tax);
+            
+            ['ozon', 'wb', 'yandex'].forEach(mpName => {
+                const m = mp[mpName];
+                const profit = m.revenue - m.commission - m.logistics - m.returns - m.cost;
+                
+                document.getElementById(`${mpName}Revenue`).textContent = formatMoney(m.revenue);
+                document.getElementById(`${mpName}Commission`).textContent = '-' + formatMoney(m.commission);
+                document.getElementById(`${mpName}Logistics`).textContent = '-' + formatMoney(m.logistics);
+                document.getElementById(`${mpName}Returns`).textContent = '-' + formatMoney(m.returns);
+                document.getElementById(`${mpName}Cost`).textContent = '-' + formatMoney(m.cost);
+                
+                const profitEl = document.getElementById(`${mpName}Profit`);
+                profitEl.textContent = formatMoney(profit);
+                profitEl.style.color = profit >= 0 ? 'var(--green)' : 'var(--red)';
+            });
+            
+            const tableBody = document.getElementById('detailTable');
+            tableBody.innerHTML = '';
+            
+            ['ozon', 'wb', 'yandex'].forEach(mpName => {
+                const m = mp[mpName];
+                const profit = m.revenue - m.commission - m.logistics - m.returns - m.cost;
+                const names = { ozon: 'ОЗОН', wb: 'WB', yandex: 'Яндекс Маркет' };
+                
+                tableBody.innerHTML += `
+                    <tr>
+                        <td>${names[mpName]}</td>
+                        <td class="positive">${formatMoney(m.revenue)}</td>
+                        <td class="negative">-${formatMoney(m.commission)}</td>
+                        <td class="negative">-${formatMoney(m.logistics)}</td>
+                        <td class="negative">-${formatMoney(m.returns)}</td>
+                        <td class="negative">-${formatMoney(m.cost)}</td>
+                        <td class="${profit >= 0 ? 'positive' : 'negative'}">${formatMoney(profit)}</td>
+                    </tr>
+                `;
+            });
+            
+            tableBody.innerHTML += `
+                <tr class="total-row">
+                    <td>ИТОГО</td>
+                    <td class="positive">${formatMoney(total.revenue)}</td>
+                    <td class="negative">-${formatMoney(total.commission)}</td>
+                    <td class="negative">-${formatMoney(total.logistics)}</td>
+                    <td class="negative">-${formatMoney(total.returns)}</td>
+                    <td class="negative">-${formatMoney(total.cost)}</td>
+                    <td class="positive">${formatMoney(total.profit)}</td>
+                </tr>
+            `;
+            
+            updateCharts(data, mp);
+        }
+        
+        function updateCharts(data, mp) {
+            const dailyData = {};
+            data.forEach(item => {
+                const day = item.date.substring(0, 10);
+                dailyData[day] = (dailyData[day] || 0) + item.revenue;
+            });
+            
+            const labels = Object.keys(dailyData).sort();
+            const values = labels.map(l => dailyData[l]);
+            
+            if (revenueChart) revenueChart.destroy();
+            revenueChart = new Chart(document.getElementById('revenueChart'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Выручка',
+                        data: values,
+                        borderColor: '#58a6ff',
+                        backgroundColor: 'rgba(88, 166, 255, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#30363d' }, ticks: { color: '#8b949e' } },
+                        y: { grid: { color: '#30363d' }, ticks: { color: '#8b949e', callback: v => formatMoney(v) } }
+                    }
+                }
+            });
+            
+            if (pieChart) pieChart.destroy();
+            pieChart = new Chart(document.getElementById('pieChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['ОЗОН', 'WB', 'Яндекс'],
+                    datasets: [{
+                        data: [mp.ozon.revenue || 0, mp.wb.revenue || 0, mp.yandex.revenue || 0],
+                        backgroundColor: ['#005bff', '#ff6b35', '#ff0000'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#c9d1d9' } } }
+                }
+            });
+        }
+        
+        function showError(msg) {
+            const el = document.getElementById('errorMsg');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+        
+        const savedUrl = localStorage.getItem('sheetUrl');
+        if (savedUrl) {
+            document.getElementById('sheetUrl').value = savedUrl;
+        }
+    </script>
+</body>
+</html>
